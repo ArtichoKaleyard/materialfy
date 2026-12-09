@@ -212,7 +212,7 @@ class SharedQmlTests(unittest.TestCase):
 
                     function setLanguage(code) { Translations.language = code }
                     function currentLang() { return I18n.lang }
-                    function tr(key) { return I18n.t(key) }
+                    function translate(key) { return I18n.t(key) }
                     function plural(count, one, many) { return I18n.n(count, one, many) }
                     function pluralCompact(count, one, many) { return I18n.nCompact(count, one, many) }
                     function fmtCompact(v) { return I18n.compact(v) }
@@ -238,8 +238,8 @@ class SharedQmlTests(unittest.TestCase):
             self.assertEqual(probe.currentLang(), "zh-CN")
             self.assertEqual(probe.property("boundLanguage"), "语言")
             self.assertEqual(probe.property("boundTracks"), "5 首歌曲")
-            self.assertEqual(probe.tr("Play"), "播放")
-            self.assertEqual(probe.tr("No such key"), "No such key")
+            self.assertEqual(probe.translate("Play"), "播放")
+            self.assertEqual(probe.translate("No such key"), "No such key")
             for count in (0, 1, 2, 21):
                 self.assertEqual(probe.plural(count, "{0} track", "{0} tracks"), f"{count} 首歌曲")
             self.assertEqual(probe.plural(2, "{0} zork", "{0} zorks"), "2 zorks")
@@ -260,9 +260,9 @@ class SharedQmlTests(unittest.TestCase):
 
             # Mobile wording ("电脑" -> "手机")
             probe.setMobile(True)
-            self.assertEqual(probe.tr("This computer"), "这台手机")
+            self.assertEqual(probe.translate("This computer"), "这台手机")
             probe.setMobile(False)
-            self.assertEqual(probe.tr("This computer"), "这台电脑")
+            self.assertEqual(probe.translate("This computer"), "这台电脑")
 
             # Switch from zh-CN back to Russian, Portuguese and English
             probe.setLanguage("ru")
