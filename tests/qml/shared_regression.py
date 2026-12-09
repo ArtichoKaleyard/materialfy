@@ -44,7 +44,7 @@ def prepare_core(directory, translations=None):
             f'property var pt: ({pt_json}); property var zhCn: ({zh_cn_json})'
         ),
         "Auth": 'property string state: "signedIn"',
-        "MobileShell": 'function prepareAccessibility(input, owner) {}',
+        "MobileShell": 'property real fontScale: 1; function textSize(sp) { return sp } function prepareAccessibility(input, owner) {}',
         "IconMetrics": 'function glyph(name) { return "" } function ink(name, size) { return Qt.rect(0, 0, size, size) }',
         "Catalog": """
             property string searchQuery: "Last catalog search"
