@@ -251,6 +251,33 @@ app_create(rust::Slice<const rust::String> args)
   argv.push_back(nullptr);
   argc_storage = static_cast<int>(storage.size());
   app = new QApplication(argc_storage, argv.data());
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+  // Ensure Han glyphs fall back to a platform sans-serif CJK font rather than a serif default (e.g. SimSun)
+  // when rendering Chinese track titles, lyrics, or UI text with the bundled Google Sans font.
+  QFontDatabase::setApplicationFallbackFontFamilies(
+    QChar::Script_Han,
+    {
+#if defined(Q_OS_WIN)
+      QStringLiteral("Microsoft YaHei UI"),
+      QStringLiteral("Microsoft YaHei"),
+      QStringLiteral("Noto Sans CJK SC"),
+      QStringLiteral("Segoe UI"),
+#elif defined(Q_OS_MACOS)
+      QStringLiteral("PingFang SC"),
+      QStringLiteral("Hiragino Sans GB"),
+      QStringLiteral("Noto Sans CJK SC"),
+#elif defined(Q_OS_ANDROID)
+      QStringLiteral("Noto Sans CJK SC"),
+      QStringLiteral("Noto Sans SC"),
+      QStringLiteral("Droid Sans Fallback"),
+#else
+      QStringLiteral("Noto Sans CJK SC"),
+      QStringLiteral("Source Han Sans SC"),
+      QStringLiteral("WenQuanYi Micro Hei"),
+      QStringLiteral("Microsoft YaHei"),
+#endif
+    });
+#endif
 }
 
 int
@@ -432,19 +459,21 @@ app_set_qt_language(const QString& code)
   QLocale::setDefault(english ? QLocale(QLocale::English, QLocale::UnitedStates) : QLocale(code));
   if (english)
     return;
-  // windeployqt --translations <code> puts qtbase_<code>.qm into translations/ next to the exe;
-  // a development build finds it in the Qt installation. Qt catalogs use underscores (e.g. qtbase_zh_CN.qm).
+  // windeployqt --translations <code> puts merged qt_<code>.qm into translations/ next to the exe,
+  // while a development Qt installation provides qtbase_<code>.qm in TranslationsPath.
   QString qtCode = code;
   qtCode.replace(QLatin1Char('-'), QLatin1Char('_'));
-  const QString name = QStringLiteral("qtbase_") + qtCode;
+  const QStringList names{ QStringLiteral("qtbase_") + qtCode, QStringLiteral("qt_") + qtCode };
   auto* t = new QTranslator();
   const QStringList dirs{ QCoreApplication::applicationDirPath() + QStringLiteral("/translations"),
                           QLibraryInfo::path(QLibraryInfo::TranslationsPath) };
   for (const auto& dir : dirs) {
-    if (t->load(name, dir)) {
-      QCoreApplication::installTranslator(t);
-      translator = t;
-      return;
+    for (const auto& name : names) {
+      if (t->load(name, dir)) {
+        QCoreApplication::installTranslator(t);
+        translator = t;
+        return;
+      }
     }
   }
   delete t;

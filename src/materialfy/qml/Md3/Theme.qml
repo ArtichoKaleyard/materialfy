@@ -280,7 +280,16 @@ Item {
 
     // ---- Типографика ---------------------------------------------------------
     // Google Sans (OFL, вшит в assets/fonts). Google Sans Flex не подходит: в нём нет кириллицы.
-    readonly property string fontFamily: _pickFamily(["Google Sans", "Roboto Flex", "Roboto", "Noto Sans"])
+    readonly property string _latinFontFamily: _pickFamily(["Google Sans", "Roboto Flex", "Roboto", "Noto Sans"])
+    // Simplified Chinese uses a platform sans-serif CJK family so static font weights (Regular/Bold)
+    // apply cleanly instead of Google Sans's variable wght axis (which fallback CJK fonts ignore).
+    readonly property string _zhFontFamily: _findFamily([
+        "Microsoft YaHei UI", "Microsoft YaHei",
+        "PingFang SC", "Hiragino Sans GB",
+        "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei"
+    ])
+    readonly property string fontFamily: Translations.language === "zh-CN" && _zhFontFamily !== ""
+                                         ? _zhFontFamily : _latinFontFamily
     readonly property string iconFamily: "Material Symbols Rounded"
     readonly property bool variableFont: fontFamily === "Google Sans"
 
@@ -291,12 +300,17 @@ Item {
         return { "wght": Math.max(400, Math.min(700, weight)), "opsz": size < 16 ? 17 : 18 }
     }
 
-    function _pickFamily(candidates) {
+    function _findFamily(candidates) {
         const available = Qt.fontFamilies()
         for (const f of candidates)
             if (available.indexOf(f) >= 0)
                 return f
-        return Qt.application.font.family
+        return ""
+    }
+
+    function _pickFamily(candidates) {
+        const found = _findFamily(candidates)
+        return found !== "" ? found : Qt.application.font.family
     }
 
     // size / lineHeight / weight / letterSpacing (px)

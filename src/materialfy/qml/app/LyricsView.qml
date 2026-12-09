@@ -397,6 +397,7 @@ Item {
         id: spaceMetrics
         font.family: Theme.fontFamily
         font.pixelSize: root.activeFontPx
+        font.weight: Theme.variableFont ? Font.Normal : Font.Bold
         font.variableAxes: Theme.fontAxes(root.activeFontPx, 700)
         text: " "
     }

@@ -41,7 +41,8 @@ QtObject { property real fontScale:1
  function textSize(sp) {return sp<=18?sp*fontScale:sp+(fontScale-1)*9}
 }''')
     (core / "Player.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject {property bool narrating:true;property bool playing:true}')
-    (core / "qmldir").write_text("module Materialfy.Core\n" + "".join("singleton " + name + " 1.0 " + name + ".qml\n" for name in ("ThemeEngine", "Settings", "MobileShell", "Player")))
+    (core / "Translations.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject {property string language:"en"}')
+    (core / "qmldir").write_text("module Materialfy.Core\n" + "".join("singleton " + name + " 1.0 " + name + ".qml\n" for name in ("ThemeEngine", "Settings", "MobileShell", "Player", "Translations")))
     stubs = {
         "I18n": 'pragma Singleton\nimport QtQuick\nQtObject {function t(value){return value}}',
         "Icon": 'import QtQuick\nItem {property string name;property real size:24;property color color;property real fill:0;property real weight:400;property bool tight:false;implicitWidth:size;implicitHeight:size}',
