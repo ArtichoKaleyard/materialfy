@@ -658,20 +658,21 @@ Page {
             title: I18n.t("Language")
             // "system" (default) follows the OS UI language; the language names stay in their own language
             ButtonGroup {
-                // телефон: четыре языка в ряд не помещаются — выпадающий список
+                // телефон: пять языков в ряд не помещаются — выпадающий список
                 visible: !Theme.mobile
-                model: [I18n.t("System default"), "English", "Русский", "Português"]
+                model: [I18n.t("System default"), "English", "Русский", "Português", "简体中文"]
                 autoSelect: false
                 size: page.compact ? "xs" : "s"
-                currentIndex: Math.max(0, ["system", "en", "ru", "pt"].indexOf(Settings.language))
-                onActivated: i => Settings.language = ["system", "en", "ru", "pt"][i]
+                currentIndex: Math.max(0, ["system", "en", "ru", "pt", "zh-CN"].indexOf(Settings.language))
+                onActivated: i => Settings.language = ["system", "en", "ru", "pt", "zh-CN"][i]
             }
             MenuField {
                 visible: Theme.mobile
                 leadingIcon: "translate"
                 model: [{ id: "system", text: I18n.t("System default") }, { id: "en", text: "English" },
-                        { id: "ru", text: "Русский" }, { id: "pt", text: "Português" }]
-                currentValue: ["system", "en", "ru", "pt"].indexOf(Settings.language) >= 0 ? Settings.language : "system"
+                        { id: "ru", text: "Русский" }, { id: "pt", text: "Português" },
+                        { id: "zh-CN", text: "简体中文" }]
+                currentValue: ["system", "en", "ru", "pt", "zh-CN"].indexOf(Settings.language) >= 0 ? Settings.language : "system"
                 onActivated: v => Settings.language = v
             }
         }

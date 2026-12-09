@@ -1,12 +1,12 @@
-//! Materialfy localisation. Source strings are English; the dictionaries (`i18n/ru/*.json`, `i18n/pt/*.json`
-//! at the repo root) are merged and embedded at compile time by build.rs. The current language is a global
-//! atomic, so `t`/`tf`/`n` are callable from any thread.
+//! Materialfy localisation. Source strings are English; the dictionaries (`i18n/ru/*.json`, `i18n/pt/*.json`,
+//! `i18n/zh-CN/*.json` at the repo root) are merged and embedded at compile time by build.rs. The current
+//! language is a global atomic, so `t`/`tf`/`n` are callable from any thread.
 //!
 //! * `t("Settings")` — the translation of an English string (or the string itself in English / when missing).
 //! * `tf("Played {0} of {1}", &[&a, &b])` — translate, then substitute positional `{0}`, `{1}`…
 //! * `n(count, "{0} track", "{0} tracks")` — plural: English one/many, Russian one/few/many
 //!   (dictionary key `"{0} track|{0} tracks"`, value `"{0} трек|{0} трека|{0} треков"`), Portuguese one/many
-//!   (value `"{0} faixa|{0} faixas"`), `{0}` → count.
+//!   (value `"{0} faixa|{0} faixas"`), Chinese (Simplified) one form (value `"{0} 首歌曲"`), `{0}` → count.
 
 use std::collections::HashMap;
 use std::fmt::Display;
@@ -22,18 +22,20 @@ pub enum Lang {
     En,
     Ru,
     Pt,
+    ZhCn,
 }
 
 /// The languages with an embedded dictionary (English is the source strings themselves).
-pub const DICTIONARIES: &[Lang] = &[Lang::Ru, Lang::Pt];
+pub const DICTIONARIES: &[Lang] = &[Lang::Ru, Lang::Pt, Lang::ZhCn];
 
 impl Lang {
-    /// Settings / QML code: "en", "ru" or "pt".
+    /// Settings / QML code: "en", "ru", "pt" or "zh-CN".
     pub fn code(self) -> &'static str {
         match self {
             Lang::En => "en",
             Lang::Ru => "ru",
             Lang::Pt => "pt",
+            Lang::ZhCn => "zh-CN",
         }
     }
 }
@@ -48,16 +50,35 @@ pub fn lang() -> Lang {
     match LANG.load(Ordering::Relaxed) {
         1 => Lang::Ru,
         2 => Lang::Pt,
+        3 => Lang::ZhCn,
         _ => Lang::En,
     }
 }
 
-/// "pt", "pt-BR", "ru", "ru-RU" (any case) → that language, anything else → En.
+/// True for Simplified Chinese tags ("zh", "zh-CN", "zh-Hans", "zh-Hans-CN", "zh-SG", "zh-Hans-SG")
+/// and false for Traditional Chinese ("zh-Hant", "zh-TW", "zh-HK", "zh-MO", etc.).
+fn is_simplified_chinese(tag: &str) -> bool {
+    let mut parts = tag.split(['-', '_']).filter(|p| !p.is_empty());
+    if parts.next() != Some("zh") {
+        return false;
+    }
+    let rest: Vec<&str> = parts.collect();
+    if rest.is_empty() {
+        return true;
+    }
+    if rest.iter().any(|p| matches!(*p, "hant" | "tw" | "hk" | "mo")) {
+        return false;
+    }
+    rest.iter().any(|p| matches!(*p, "hans" | "cn" | "sg"))
+}
+
+/// "pt", "pt-BR", "ru", "ru-RU", "zh-CN", "zh-Hans" (any case) → that language, anything else → En.
 pub fn parse_lang(s: &str) -> Lang {
     let s = s.trim().to_ascii_lowercase();
     match s.split(['-', '_']).next().unwrap_or("") {
         "ru" => Lang::Ru,
         "pt" => Lang::Pt,
+        "zh" if is_simplified_chinese(&s) => Lang::ZhCn,
         _ => Lang::En,
     }
 }
@@ -71,7 +92,7 @@ pub enum LangSetting {
 }
 
 impl LangSetting {
-    /// Settings code: "system", "en", "ru" or "pt".
+    /// Settings code: "system", "en", "ru", "pt" or "zh-CN".
     pub fn code(self) -> &'static str {
         match self {
             LangSetting::System => "system",
@@ -88,8 +109,8 @@ impl LangSetting {
     }
 }
 
-/// The `language` setting value: "en"/"ru"/"pt" (any case, with a region) → that language; "system", empty or
-/// anything unknown → System.
+/// The `language` setting value: "en"/"ru"/"pt"/"zh-CN" (any case, with a region) → that language; "system",
+/// empty or anything unknown → System.
 pub fn parse_setting(s: &str) -> LangSetting {
     let code = s.trim().to_ascii_lowercase();
     let primary = code.split(['-', '_']).next().unwrap_or("");
@@ -97,6 +118,7 @@ pub fn parse_setting(s: &str) -> LangSetting {
         "en" => LangSetting::Fixed(Lang::En),
         "ru" => LangSetting::Fixed(Lang::Ru),
         "pt" => LangSetting::Fixed(Lang::Pt),
+        "zh" if is_simplified_chinese(&code) => LangSetting::Fixed(Lang::ZhCn),
         _ => LangSetting::System,
     }
 }
@@ -112,6 +134,8 @@ pub fn system_lang<S: AsRef<str>>(os_languages: &[S]) -> Lang {
 pub const RU_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/ru.json"));
 /// The merged Portuguese dictionary as a JSON object string (for the QML side).
 pub const PT_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/pt.json"));
+/// The merged Simplified Chinese dictionary as a JSON object string (for the QML side).
+pub const ZH_CN_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/zh-CN.json"));
 
 fn ru() -> &'static HashMap<String, String> {
     static MAP: OnceLock<HashMap<String, String>> = OnceLock::new();
@@ -123,13 +147,19 @@ fn pt() -> &'static HashMap<String, String> {
     MAP.get_or_init(|| serde_json::from_str(PT_JSON).unwrap_or_default())
 }
 
-/// The dictionary of `lang` (English key → translation; plural values keep the `one|few|many` / `one|many` form).
+fn zh_cn() -> &'static HashMap<String, String> {
+    static MAP: OnceLock<HashMap<String, String>> = OnceLock::new();
+    MAP.get_or_init(|| serde_json::from_str(ZH_CN_JSON).unwrap_or_default())
+}
+
+/// The dictionary of `lang` (English key → translation; plural values keep the `one|few|many` / `one|many` / single form).
 /// None for English.
 pub fn dictionary(lang: Lang) -> Option<&'static HashMap<String, String>> {
     match lang {
         Lang::En => None,
         Lang::Ru => Some(ru()),
         Lang::Pt => Some(pt()),
+        Lang::ZhCn => Some(zh_cn()),
     }
 }
 
@@ -170,6 +200,7 @@ fn phone(text: &str) -> String {
             ("Computadores", "Celulares"),
             ("Computador", "Celular"),
         ],
+        Lang::ZhCn => &[("电脑", "手机")],
         _ => &[("computers", "phones"), ("computer", "phone"), ("Computer", "Phone")],
     };
     pairs.iter().fold(text.to_owned(), |acc, (from, to)| acc.replace(from, to))
@@ -225,11 +256,12 @@ pub fn ru_plural_index(count: i64) -> usize {
     }
 }
 
-/// Plural category for `count` in `lang`: Russian has three forms (one|few|many), every other language two
-/// (one|many).
+/// Plural category for `count` in `lang`: Russian has three forms (one|few|many), Chinese (Simplified) has
+/// one form, every other language two (one|many).
 pub fn plural_index(lang: Lang, count: i64) -> usize {
     match lang {
         Lang::Ru => ru_plural_index(count),
+        Lang::ZhCn => 0,
         _ => usize::from(count.unsigned_abs() != 1),
     }
 }
@@ -302,6 +334,10 @@ mod tests {
             assert_eq!(plural_index(Lang::Pt, count), idx, "count {count}");
             assert_eq!(plural_index(Lang::En, count), idx, "count {count}");
         }
+        // one-form language: Chinese (Simplified) always picks index 0
+        for count in [0, 1, 2, 5, 11, 21, 101, -1] {
+            assert_eq!(plural_index(Lang::ZhCn, count), 0, "count {count}");
+        }
     }
 
     #[test]
@@ -311,11 +347,27 @@ mod tests {
         assert_eq!(parse_lang("pt"), Lang::Pt);
         assert_eq!(parse_lang("pt-BR"), Lang::Pt);
         assert_eq!(parse_lang("PT_br"), Lang::Pt);
+        assert_eq!(parse_lang("zh"), Lang::ZhCn);
+        assert_eq!(parse_lang("zh-CN"), Lang::ZhCn);
+        assert_eq!(parse_lang("ZH_cn"), Lang::ZhCn);
+        assert_eq!(parse_lang("zh-Hans"), Lang::ZhCn);
+        assert_eq!(parse_lang("zh-Hans-CN"), Lang::ZhCn);
+        assert_eq!(parse_lang("zh-SG"), Lang::ZhCn);
+        assert_eq!(parse_lang("zh-Hans-SG"), Lang::ZhCn);
+        // Traditional Chinese must not be mapped to Simplified Chinese
+        assert_eq!(parse_lang("zh-TW"), Lang::En);
+        assert_eq!(parse_lang("zh_TW"), Lang::En);
+        assert_eq!(parse_lang("zh-HK"), Lang::En);
+        assert_eq!(parse_lang("zh-MO"), Lang::En);
+        assert_eq!(parse_lang("zh-Hant"), Lang::En);
+        assert_eq!(parse_lang("zh-Hant-TW"), Lang::En);
+        assert_eq!(parse_lang("zh-Hant-HK"), Lang::En);
         assert_eq!(parse_lang("en"), Lang::En);
         assert_eq!(parse_lang(""), Lang::En);
         assert_eq!(parse_lang("de"), Lang::En);
         assert_eq!(Lang::Ru.code(), "ru");
         assert_eq!(Lang::Pt.code(), "pt");
+        assert_eq!(Lang::ZhCn.code(), "zh-CN");
     }
 
     #[test]
@@ -325,14 +377,26 @@ mod tests {
         assert_eq!(parse_setting(""), LangSetting::System);
         assert_eq!(parse_setting("de"), LangSetting::System);
         assert_eq!(parse_setting("english"), LangSetting::System);
+        assert_eq!(parse_setting("zh-TW"), LangSetting::System);
+        assert_eq!(parse_setting("zh-Hant"), LangSetting::System);
         assert_eq!(parse_setting("en"), LangSetting::Fixed(Lang::En));
         assert_eq!(parse_setting("EN-us"), LangSetting::Fixed(Lang::En));
         assert_eq!(parse_setting("ru"), LangSetting::Fixed(Lang::Ru));
         assert_eq!(parse_setting("ru_RU"), LangSetting::Fixed(Lang::Ru));
         assert_eq!(parse_setting("pt"), LangSetting::Fixed(Lang::Pt));
         assert_eq!(parse_setting("pt-BR"), LangSetting::Fixed(Lang::Pt));
+        assert_eq!(parse_setting("zh"), LangSetting::Fixed(Lang::ZhCn));
+        assert_eq!(parse_setting("zh-CN"), LangSetting::Fixed(Lang::ZhCn));
+        assert_eq!(parse_setting("zh_CN"), LangSetting::Fixed(Lang::ZhCn));
+        assert_eq!(parse_setting("zh-Hans"), LangSetting::Fixed(Lang::ZhCn));
         assert_eq!(LangSetting::default(), LangSetting::System);
-        for setting in [LangSetting::System, LangSetting::Fixed(Lang::En), LangSetting::Fixed(Lang::Ru), LangSetting::Fixed(Lang::Pt)] {
+        for setting in [
+            LangSetting::System,
+            LangSetting::Fixed(Lang::En),
+            LangSetting::Fixed(Lang::Ru),
+            LangSetting::Fixed(Lang::Pt),
+            LangSetting::Fixed(Lang::ZhCn),
+        ] {
             assert_eq!(parse_setting(setting.code()), setting);
         }
     }
@@ -345,6 +409,12 @@ mod tests {
         assert_eq!(system_lang(&["ru"]), Lang::Ru);
         assert_eq!(system_lang(&["pt-BR", "en-US"]), Lang::Pt);
         assert_eq!(system_lang(&["pt"]), Lang::Pt);
+        assert_eq!(system_lang(&["zh-CN", "en-US"]), Lang::ZhCn);
+        assert_eq!(system_lang(&["zh-Hans-CN", "en-US"]), Lang::ZhCn);
+        assert_eq!(system_lang(&["zh-SG"]), Lang::ZhCn);
+        assert_eq!(system_lang(&["zh-TW", "en-US"]), Lang::En);
+        assert_eq!(system_lang(&["zh-HK", "zh-CN"]), Lang::En);
+        assert_eq!(system_lang(&["zh-Hant-TW"]), Lang::En);
         assert_eq!(system_lang(&["en-US", "ru-RU"]), Lang::En);
         assert_eq!(system_lang(&["de-DE", "ru-RU"]), Lang::En);
         assert_eq!(system_lang(&["uk-UA"]), Lang::En);
@@ -360,12 +430,17 @@ mod tests {
         let russian_os = ["ru-RU", "en-US"];
         let english_os = ["en-GB"];
         let portuguese_os = ["pt-BR", "en-US"];
+        let zh_cn_os = ["zh-CN", "en-US"];
+        let zh_tw_os = ["zh-TW", "en-US"];
         assert_eq!(parse_setting("system").resolve(&russian_os), Lang::Ru);
         assert_eq!(parse_setting("system").resolve(&english_os), Lang::En);
         assert_eq!(parse_setting("system").resolve(&portuguese_os), Lang::Pt);
+        assert_eq!(parse_setting("system").resolve(&zh_cn_os), Lang::ZhCn);
+        assert_eq!(parse_setting("system").resolve(&zh_tw_os), Lang::En);
         assert_eq!(parse_setting("en").resolve(&russian_os), Lang::En);
         assert_eq!(parse_setting("ru").resolve(&english_os), Lang::Ru);
         assert_eq!(parse_setting("pt").resolve(&english_os), Lang::Pt);
+        assert_eq!(parse_setting("zh-CN").resolve(&english_os), Lang::ZhCn);
     }
 
     #[test]
@@ -426,8 +501,26 @@ mod tests {
     }
 
     #[test]
+    fn chinese_lookup() {
+        with_lang(Lang::ZhCn, || {
+            assert_eq!(t("Language"), "语言");
+            assert_eq!(t("No such string here"), "No such string here");
+            for (c, want) in [(0, "0 首歌曲"), (1, "1 首歌曲"), (2, "2 首歌曲"), (21, "21 首歌曲")] {
+                assert_eq!(n(c, "{0} track", "{0} tracks"), want);
+            }
+            // an untranslated plural falls back to the English forms
+            assert_eq!(n(2, "{0} zork", "{0} zorks"), "2 zorks");
+            // phone wording replaces "电脑" with "手机"
+            set_phone(true);
+            assert_eq!(t("This computer"), "这台手机");
+            set_phone(false);
+            assert_eq!(t("This computer"), "这台电脑");
+        });
+    }
+
+    #[test]
     fn embedded_dictionaries_are_valid() {
-        for (lang, json, forms) in [(Lang::Ru, RU_JSON, 3), (Lang::Pt, PT_JSON, 2)] {
+        for (lang, json, forms) in [(Lang::Ru, RU_JSON, 3), (Lang::Pt, PT_JSON, 2), (Lang::ZhCn, ZH_CN_JSON, 1)] {
             let parsed: HashMap<String, String> = serde_json::from_str(json).expect("dictionary");
             assert!(!parsed.is_empty(), "{lang:?} dictionary is empty");
             assert_eq!(dictionary(lang).map(|d| d.len()), Some(parsed.len()), "{lang:?}");
@@ -470,6 +563,12 @@ mod tests {
         let ok = merge::merge(&files(&[("pt.json", r#"{"{0} track|{0} tracks": "{0} faixa|{0} faixas"}"#)]), 2);
         assert_eq!(ok.unwrap().len(), 1);
         let err = merge::merge(&files(&[("pt.json", r#"{"{0} track|{0} tracks": "{0} faixa|{0} faixas|{0} faixas"}"#)]), 2)
+            .unwrap_err();
+        assert!(err.contains("plural"), "{err}");
+        // one-form language accepts a single form and rejects a pipe
+        let ok = merge::merge(&files(&[("zh-CN.json", r#"{"{0} track|{0} tracks": "{0} 首歌曲"}"#)]), 1);
+        assert_eq!(ok.unwrap().len(), 1);
+        let err = merge::merge(&files(&[("zh-CN.json", r#"{"{0} track|{0} tracks": "{0} 首歌曲|{0} 首歌曲"}"#)]), 1)
             .unwrap_err();
         assert!(err.contains("plural"), "{err}");
     }

@@ -5,8 +5,9 @@ use std::path::{Path, PathBuf};
 #[path = "src/merge.rs"]
 mod merge;
 
-/// Supported languages and how many translated forms a plural entry needs: Russian one|few|many, Portuguese one|many.
-const LANGS: &[(&str, usize)] = &[("ru", 3), ("pt", 2)];
+/// Supported languages and how many translated forms a plural entry needs: Russian one|few|many,
+/// Portuguese one|many, Chinese (Simplified) one form.
+const LANGS: &[(&str, usize)] = &[("ru", 3), ("pt", 2), ("zh-CN", 1)];
 
 fn main() {
     for (lang, plural_forms) in LANGS {

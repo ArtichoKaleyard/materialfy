@@ -1,0 +1,15 @@
+{
+  "Notification in the cover color": "通知采用封面主色",
+  "The player notification and the island progress bar take their color from the album cover": "播放器通知和系统岛进度条会采用专辑封面的颜色",
+  "Like button in the notification": "通知中的喜欢按钮",
+  "A heart next to the player buttons on the lock screen and in the notification shade": "在锁屏和通知栏的播放器按钮旁显示爱心图标",
+  "A separate Live Update with the progress bar. Android draws its buttons as text": "单独显示带进度条的 Live Update。Android 会将其中的按钮显示为文字",
+  "The system media card with icon buttons and the seek bar, like other players": "与其他播放器类似的系统媒体卡片，带有图标按钮和播放进度条",
+  "Media card": "媒体卡片",
+  "Live Update": "Live Update",
+  "Notification background": "通知背景",
+  "A still frame of the track's Canvas: a notification can't play video. Tracks without Canvas use the cover": "歌曲 Canvas 的静态画面；通知无法播放视频。没有 Canvas 的歌曲会显示封面",
+  "The album cover and its color": "专辑封面及其颜色",
+  "Cover": "封面",
+  "Canvas frame": "Canvas 画面"
+}

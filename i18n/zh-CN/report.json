@@ -1,0 +1,4 @@
+{
+  "Report plays to Spotify": "向 Spotify 报告播放记录",
+  "Songs played on this computer count in Recently played, your stats and Wrapped, like in the official app. Sends Spotify one event per song. Unofficial: Spotify may ignore it": "在这台电脑上播放的歌曲也会像官方应用中一样，计入“最近播放”、收听统计和 Wrapped。每首歌都会向 Spotify 发送一条播放记录。这是非官方功能，Spotify 可能不会采纳。"
+}

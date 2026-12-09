@@ -1,0 +1,23 @@
+{
+  "Keys are stored in the app's private storage.": "密钥保存在应用的私有存储空间中。",
+  "Keys in app storage": "应用存储中的密钥",
+  "Permissions are stored in the app's private storage. “Sign out” removes all three; the cache stays.": "权限保存在应用的私有存储空间中。“退出登录”会移除这三项权限，但保留缓存。",
+  "The proxy password is stored in the app's private storage. Local network device discovery bypasses the proxy.": "代理密码保存在应用的私有存储空间中。发现本地网络设备时不会经过代理。",
+  "No password needed: you confirm on the Spotify website, and the key is stored in the app's private storage": "无需密码：只需在 Spotify 网站上确认，密钥便会保存在应用的私有存储空间中",
+  "Details": "详情",
+  "Confirm the update in the system window, then open Materialfy again": "在系统弹窗中确认更新，然后重新打开 Materialfy",
+  "Allow Materialfy to install apps in the settings that opened, then press Install again": "在已打开的设置中允许 Materialfy 安装应用，然后再次点击“安装”",
+  "Player in the system island": "系统岛中的播放器",
+  "Track and progress in the status bar chip, Now Bar, Super Island, Origin Island and similar": "在状态栏胶囊、Now Bar、Super Island、Origin Island 等位置显示歌曲和播放进度",
+  "Follows the system: animations are currently off": "跟随系统：当前已关闭动画",
+  "Follows the system animation setting": "跟随系统动画设置",
+  "phone:How this computer appears on phones and speakers": "这部手机在其他设备和音箱上显示的名称",
+  "phone:How this computer appears in Spotify on your phone and other devices": "这部手机在其他设备的 Spotify 中显示的名称",
+  "phone:Materialfy becomes a Spotify Connect device: music plays here, and your phone sees this computer in its device list. Confirm in your browser; after that your library also goes through this sign-in, with no Web API limits.": "Materialfy 将成为 Spotify Connect 设备：音乐会在此播放，电脑和音箱会在设备列表中看到这部手机。请在浏览器中确认；之后，你的音乐库也会通过此登录方式加载，不受 Web API 限制。",
+  "phone:Remote: move music between your phone and computer": "遥控：在这部手机、电脑和音箱之间切换播放",
+  "phone:Without Premium you can sign in another way — through the Web API: you get your library, search and a remote for phones and speakers, but no music on this computer. Spotify sometimes limits these requests.": "没有 Spotify Premium，也可以通过 Web API 登录：你可以使用音乐库、搜索，以及遥控其他设备和音箱，但无法在这部手机上播放音乐。Spotify 有时会限制这类请求。",
+  "phone:Open Spotify on a phone or speaker and it will show up here. Or start playing music on this computer.": "在电脑或音箱上打开 Spotify，它们就会显示在这里。也可以直接在这部手机上开始播放音乐。",
+  "phone:The playing track’s cover, blurred behind the whole window as a soft colored glow": "正在播放歌曲的封面会模糊显示在整个屏幕后方，形成柔和的彩色光晕",
+  "App log": "应用日志",
+  "For a bug report: what the app did at sign-in, playback and lyrics. No passwords or keys.": "用于报告问题：记录应用在登录、播放和歌词环节的运行情况。不含密码或密钥。"
+}

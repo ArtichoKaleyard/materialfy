@@ -72,7 +72,7 @@ pub mod qobject {
         #[qproperty(QString, low_power_mode, cxx_name = "lowPowerMode", READ, WRITE = set_low_power_mode, NOTIFY = low_power_mode_changed)]
         /// "auto" | "integrated" | "discrete" — предпочтение графического процессора
         #[qproperty(QString, gpu_preference, cxx_name = "gpuPreference", READ, WRITE = set_gpu_preference, NOTIFY = gpu_preference_changed)]
-        /// "system" | "en" | "ru" | "pt"; the applied language and the dictionary — Translations (Md3/I18n.qml)
+        /// "system" | "en" | "ru" | "pt" | "zh-CN"; the applied language and the dictionary — Translations (Md3/I18n.qml)
         #[qproperty(QString, language, READ, WRITE = set_language, NOTIFY = language_changed)]
         /// 75 | 100 | 125 | 150 | 200 — QT_SCALE_FACTOR, after a restart
         #[qproperty(i32, ui_scale, cxx_name = "uiScale", READ, WRITE = set_ui_scale, NOTIFY = ui_scale_changed)]

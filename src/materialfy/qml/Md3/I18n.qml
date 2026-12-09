@@ -2,31 +2,32 @@ pragma Singleton
 import QtQml
 import Materialfy.Core
 
-// Localisation for QML. Source strings are English; the Russian and Portuguese dictionaries come from Rust
-// (Translations.ru / Translations.pt, built from i18n/ru/*.json and i18n/pt/*.json). Every function reads
-// Translations.language, so a binding that calls I18n.t(...) re-evaluates when the language changes
-// (Settings.language → Translations.language).
-//   I18n.t("Play")                          → "Play" / "Играть" / "Reproduzir"
+// Localisation for QML. Source strings are English; the Russian, Portuguese and Simplified Chinese dictionaries
+// come from Rust (Translations.ru / Translations.pt / Translations.zhCn, built from i18n/ru/*.json,
+// i18n/pt/*.json and i18n/zh-CN/*.json). Every function reads Translations.language, so a binding that calls
+// I18n.t(...) re-evaluates when the language changes (Settings.language → Translations.language).
+//   I18n.t("Play")                          → "Play" / "Играть" / "Reproduzir" / "播放"
 //   I18n.t("{0} of {1}", a, b)              → positional placeholders
-//   I18n.n(count, "{0} track", "{0} tracks") → "5 tracks" / "5 треков" / "5 faixas" (key "{0} track|{0} tracks")
+//   I18n.n(count, "{0} track", "{0} tracks") → "5 tracks" / "5 треков" / "5 faixas" / "5 首歌曲" (key "{0} track|{0} tracks")
 // Formatting helpers (compact numbers, dates, durations, sizes) keep their locale data in _loc below.
 QtObject {
     id: root
 
-    // "en" | "ru" | "pt"
+    // "en" | "ru" | "pt" | "zh-CN"
     readonly property string lang: {
         const code = Translations.language
-        return code === "ru" || code === "pt" ? code : "en"
+        return code === "ru" || code === "pt" || code === "zh-CN" ? code : "en"
     }
     readonly property bool russian: lang === "ru"
     // the embedded dictionaries (constant: converted to JS objects once)
     readonly property var _ru: Translations.ru
     readonly property var _pt: Translations.pt
+    readonly property var _zhCn: Translations.zhCn
     readonly property var dict: _dictOf(lang) || ({})
 
     // The dictionary of a language code (undefined for English, which uses the source strings).
     function _dictOf(code) {
-        return code === "ru" ? _ru : code === "pt" ? _pt : undefined
+        return code === "ru" ? _ru : code === "pt" ? _pt : code === "zh-CN" ? _zhCn : undefined
     }
 
     // Functions read Translations.language directly (not the `lang` binding), so they are current even inside a
@@ -36,7 +37,7 @@ QtObject {
     }
     function _cur() {
         const code = Translations.language
-        return _loc[code === "ru" || code === "pt" ? code : "en"]
+        return _loc[code === "ru" || code === "pt" || code === "zh-CN" ? code : "en"]
     }
 
     // Substitutes {0}, {1}… with args[0], args[1]… (missing arguments leave the placeholder as is).
@@ -87,6 +88,8 @@ QtObject {
         case "pt":
             return text.replace(/computadores/g, "celulares").replace(/computador/g, "celular")
                        .replace(/Computadores/g, "Celulares").replace(/Computador/g, "Celular")
+        case "zh-CN":
+            return text.replace(/电脑/g, "手机")
         default:
             return text.replace(/\bcomputers\b/g, "phones").replace(/\bcomputer\b/g, "phone")
                        .replace(/\bComputer\b/g, "Phone")
@@ -105,6 +108,7 @@ QtObject {
         }
         add(_ru)
         add(_pt)
+        add(_zhCn)
         return back
     }
 
@@ -123,10 +127,12 @@ QtObject {
         return m10 === 1 && m100 !== 11 ? 0 : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 1 : 2
     }
 
-    // Plural category of the current language: Russian three forms, the others one (1) / many.
+    // Plural category of the current language: Russian three forms, Chinese one form, the others one (1) / many.
     function _pluralIndex(count) {
         if (Translations.language === "ru")
             return _ruIndex(count)
+        if (Translations.language === "zh-CN")
+            return 0
         return Math.abs(Math.trunc(Number(count) || 0)) === 1 ? 0 : 1
     }
 
@@ -229,6 +235,28 @@ QtObject {
             min: "{0} min",
             sec: "{0} s",
             bytes: ["B", "KB", "MB", "GB"]
+        },
+        "zh-CN": {
+            decimal: ".",
+            group: ",",
+            million: "百万",
+            thousand: "千",
+            monthsShort: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
+            monthsLong: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
+            dayMonth: "{1}{0}日",
+            date: "{2}年{1}{0}日",
+            monthYear: "{1}年{0}",
+            now: "刚刚",
+            minAgo: "{0} 分钟前",
+            hrAgo: "{0} 小时前",
+            yesterday: "昨天",
+            daysAgo: ["{0} 天前"],
+            lastWeek: "上周",
+            weeksAgo: ["{0} 周前"],
+            hr: "{0} 小时",
+            min: "{0} 分钟",
+            sec: "{0} 秒",
+            bytes: ["B", "KB", "MB", "GB"]
         }
     })
     readonly property var loc: _loc[lang]   // for bindings; functions use _cur()
@@ -249,9 +277,16 @@ QtObject {
         return String(Math.round(Number(x) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, _cur().group)
     }
 
-    // 12.3M / 450K / 8,765 — Russian: 12,3 млн / 450 тыс. / 8 765
+    // 12.3M / 450K / 8,765 — Russian: 12,3 млн / 450 тыс. / 8 765; Chinese: 1.2亿 / 123万 / 1.2万 / 8,765
     function compact(x) {
         const v = Number(x) || 0
+        if (Translations.language === "zh-CN") {
+            if (v >= 1e8)
+                return decimal(v / 1e8, v >= 1e9 ? 0 : 1) + "亿"
+            if (v >= 1e4)
+                return decimal(v / 1e4, v >= 1e5 ? 0 : 1) + "万"
+            return grouped(v)
+        }
         if (v >= 1e6)
             return decimal(v / 1e6, v >= 1e7 ? 0 : 1) + _cur().million
         if (v >= 1e4)

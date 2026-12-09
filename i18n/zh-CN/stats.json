@@ -1,0 +1,16 @@
+{
+  "Listening on this computer": "这台电脑上的收听记录",
+  "Nothing played here yet. Songs you listen to for 30 seconds or more show up here.": "这里还没有播放记录。收听时长达到 30 秒的歌曲会显示在这里。",
+  "This week": "本周",
+  "This month": "本月",
+  "Since {0}": "自 {0} 起",
+  "Top songs": "最常听歌曲",
+  "{0} play|{0} plays": "{0} 次播放",
+  "Your top": "你的收听排行",
+  "From your Spotify account, as on your phone": "来自你的 Spotify 账号，与手机端一致",
+  "From this computer, Spotify did not answer": "这台电脑上的数据：Spotify 未响应",
+  "4 weeks": "4 周",
+  "6 months": "6 个月",
+  "1 year": "1 年",
+  "Only what played in Materialfy on this computer: Spotify does not share listening time with desktop apps.": "仅统计在这台电脑的 Materialfy 中播放的歌曲：Spotify 不会向桌面应用提供收听时长。"
+}

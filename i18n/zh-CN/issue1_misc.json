@@ -1,0 +1,19 @@
+{
+  "Devices": "设备",
+  "Looking for devices…": "正在查找设备…",
+  "Redirect URI": "Redirect URI",
+  "Copy it into Redirect URIs of your app on developer.spotify.com exactly as shown, then paste the app's Client ID above.": "请将此 URI 原样复制到 developer.spotify.com 上应用的 Redirect URIs，然后在上方粘贴应用的 Client ID。",
+  "Your library": "你的音乐库",
+  "Music plays here and this computer shows up in Spotify Connect.": "音乐会在这里播放，这台电脑会显示在 Spotify Connect 设备列表中。",
+  "Control playback on your phone or speakers from here.": "在这里控制手机或音箱上的播放。",
+  "Open spotify.com": "打开 spotify.com",
+  "Weak computer mode": "低性能电脑模式",
+  "No background motion, shimmer, theme wipe or cover fades, minimal transitions": "关闭背景动效、闪烁效果、主题切换动画和封面淡入效果，仅保留必要的过渡动画",
+  "All effects, even when graphics are drawn by the processor": "即使由处理器渲染图形，也启用所有效果",
+  "On by itself: graphics are drawn by the processor, without the video card": "已自动开启：当前由处理器而非显卡渲染图形",
+  "Turns on by itself when graphics are drawn by the processor": "由处理器渲染图形时会自动开启",
+  "Auto": "自动",
+  "On": "开启",
+  "Materialfy closed unexpectedly last time": "上次 Materialfy 异常退出",
+  "Report": "报告问题"
+}

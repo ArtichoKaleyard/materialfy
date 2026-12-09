@@ -1,0 +1,20 @@
+{
+  "{0}, {1}": "{0}, {1}",
+  "Label: {0}": "唱片公司：{0}",
+  "Track info": "曲目信息",
+  "Duration": "时长",
+  "Plays": "播放次数",
+  "Release date": "发行日期",
+  "Label": "唱片公司",
+  "Release type": "发行类型",
+  "Track": "歌曲",
+  "Disc": "碟号",
+  "Explicit": "露骨内容",
+  "Yes": "是",
+  "Popularity": "热度",
+  "{0} / 100": "{0} / 100",
+  "Spotify URI": "Spotify URI",
+  "Loading details…": "正在加载详情…",
+  "Close": "关闭",
+  "Open in Spotify": "在 Spotify 中打开"
+}

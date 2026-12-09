@@ -1,0 +1,16 @@
+{
+  "Couldn't play this file": "无法播放此文件",
+  "Local files": "本地文件",
+  "Choose a music folder": "选择音乐文件夹",
+  "Choose folder": "选择文件夹",
+  "Add folder": "添加文件夹",
+  "Remove folder": "移除文件夹",
+  "Choose another folder": "选择其他文件夹",
+  "Looking for music in this folder…": "正在此文件夹中查找音乐…",
+  "Play music from your computer": "播放电脑中的音乐",
+  "Choose a folder with mp3, flac or ogg files. They play here, apart from your Spotify queue": "请选择包含 MP3、FLAC 或 OGG 文件的文件夹。这些歌曲会在此播放，不会加入 Spotify 播放队列",
+  "This folder isn’t there anymore": "此文件夹已不存在",
+  "It was moved, renamed or is on a drive that isn’t connected": "它可能已被移动或重命名，也可能位于当前未连接的磁盘上",
+  "No music in this folder": "此文件夹中没有音乐",
+  "Only mp3, flac and ogg files are shown, from this folder and the ones inside it": "这里只显示此文件夹及其子文件夹中的 MP3、FLAC 和 OGG 文件"
+}

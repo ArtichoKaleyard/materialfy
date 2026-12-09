@@ -2,8 +2,9 @@
 
 Materialfy's source language is **English**: every user-visible string is written in English in the code, and that
 English text is also the lookup key. Other languages are dictionaries in this directory: Russian (`i18n/ru/*.json`,
-three plural forms) and Portuguese, Brazil (`i18n/pt/*.json`, two plural forms). The language is chosen in
-Settings → Appearance → Language (setting `language`: `"system"` by default, `"en"`, `"ru"` or `"pt"`) and switches
+three plural forms), Portuguese, Brazil (`i18n/pt/*.json`, two plural forms) and Chinese, Simplified
+(`i18n/zh-CN/*.json`, one plural form). The language is chosen in
+Settings → Appearance → Language (setting `language`: `"system"` by default, `"en"`, `"ru"`, `"pt"` or `"zh-CN"`) and switches
 live, without a restart. `"system"` resolves to the OS UI language when we have a dictionary for it (the first of
 `QLocale::system().uiLanguages()`), and to English otherwise; it is evaluated
 at startup (`mf_i18n::parse_setting(..).resolve(..)`), so a change of the OS language applies on the next launch.
@@ -17,6 +18,8 @@ i18n/
     home.json
     ...
   pt/
+    ...
+  zh-CN/
     ...
 ```
 
@@ -43,7 +46,7 @@ mf_i18n::tf("{0} of {1}", &[&done, &total]);   // or mf_i18n::tr!("{0} of {1}", 
 mf_i18n::n(count, "{0} track", "{0} tracks");
 ```
 
-Then add the translation to the matching `i18n/ru/<area>.json` and `i18n/pt/<area>.json`. A missing translation is
+Then add the translation to the matching `i18n/ru/<area>.json`, `i18n/pt/<area>.json` and `i18n/zh-CN/<area>.json`. A missing translation is
 not an error: the English text is shown.
 
 Bindings in QML re-evaluate when the language changes because every `I18n` function reads `Translations.language`.
@@ -63,34 +66,35 @@ Never build a sentence by concatenating translated fragments — translate the w
 ## Plurals
 
 The key is the English singular and plural joined by `|`; the value has as many forms as the language needs —
-Russian three *one|few|many*, Portuguese two *one|many*:
+Russian three *one|few|many*, Portuguese two *one|many*, Chinese (Simplified) one form:
 
 ```json
 "{0} track|{0} tracks": "{0} трек|{0} трека|{0} треков"
 "{0} track|{0} tracks": "{0} faixa|{0} faixas"
+"{0} track|{0} tracks": "{0} 首歌曲"
 ```
 
 `I18n.n(count, "{0} track", "{0} tracks")` picks the form (English and Portuguese: 1 → one, else many; Russian:
-1, 21, 101 → one; 2–4, 22–24 → few; 0, 5–20, 11–14, 25… → many) and replaces `{0}` with the count.
+1, 21, 101 → one; 2–4, 22–24 → few; 0, 5–20, 11–14, 25… → many; Chinese: always the single form) and replaces `{0}` with the count.
 `I18n.nCompact(...)` does the same with `{0}` = `I18n.compact(count)` ("1.2M listeners" / "1,2 млн слушателей" /
-"1,2 mi ouvintes").
+"1,2 mi ouvintes" / "123万 位月听众").
 
 ## Formatting helpers (QML)
 
 Numbers, dates and sizes are formatted by `I18n` (locale data in `src/materialfy/qml/Md3/I18n.qml`, `_loc`), not by
 the dictionary:
 
-| Helper | English | Russian | Portuguese |
-| --- | --- | --- | --- |
-| `I18n.compact(1234567)` | 1.2M | 1,2 млн | 1,2 mi |
-| `I18n.grouped(8765)` | 8,765 | 8 765 | 8.765 |
-| `I18n.decimal(1.25, 1)` | 1.3 | 1,3 | 1,3 |
-| `I18n.dayMonth(date)` | Oct 9 | 9 октября | 9 de out. |
-| `I18n.date(date)` / `shortDate` | Oct 9, 2024 | 9 окт. 2024 | 9 de out. de 2024 |
-| `I18n.monthYear(date)` | October 2024 | октябрь 2024 | outubro de 2024 |
-| `I18n.relative(date)` | 3 days ago | 3 дня назад | 3 dias atrás |
-| `I18n.duration(ms)` | 1 hr 5 min | 1 ч 5 мин | 1 h 5 min |
-| `I18n.bytes(n)` | 1.5 GB | 1,5 ГБ | 1,5 GB |
+| Helper | English | Russian | Portuguese | Chinese (Simplified) |
+| --- | --- | --- | --- | --- |
+| `I18n.compact(1234567)` | 1.2M | 1,2 млн | 1,2 mi | 123万 |
+| `I18n.grouped(8765)` | 8,765 | 8 765 | 8.765 | 8,765 |
+| `I18n.decimal(1.25, 1)` | 1.3 | 1,3 | 1,3 | 1.3 |
+| `I18n.dayMonth(date)` | Oct 9 | 9 октября | 9 de out. | 10月9日 |
+| `I18n.date(date)` / `shortDate` | Oct 9, 2024 | 9 окт. 2024 | 9 de out. de 2024 | 2024年10月9日 |
+| `I18n.monthYear(date)` | October 2024 | октябрь 2024 | outubro de 2024 | 2024年10月 |
+| `I18n.relative(date)` | 3 days ago | 3 дня назад | 3 dias atrás | 3 天前 |
+| `I18n.duration(ms)` | 1 hr 5 min | 1 ч 5 мин | 1 h 5 min | 1 小时 5 分钟 |
+| `I18n.bytes(n)` | 1.5 GB | 1,5 ГБ | 1,5 GB | 1.5 GB |
 
 `date` arguments may be an ISO string, a millisecond timestamp, a `Date`, or a 4-digit year.
 
@@ -98,7 +102,7 @@ the dictionary:
 
 File dialogs, standard context menus and other Qt texts follow the language through a `QTranslator` for
 `qtbase_<code>.qm` (`app_set_qt_language` in `crates/materialfy/cpp/mf_shell.cpp`). The release build deploys these
-catalogs with `windeployqt --translations ru,pt`; English needs none.
+catalogs with `windeployqt --translations ru,pt,zh_CN`; English needs none.
 
 ## Adding a language
 

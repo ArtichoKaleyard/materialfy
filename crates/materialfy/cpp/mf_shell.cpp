@@ -433,8 +433,10 @@ app_set_qt_language(const QString& code)
   if (english)
     return;
   // windeployqt --translations <code> puts qtbase_<code>.qm into translations/ next to the exe;
-  // a development build finds it in the Qt installation.
-  const QString name = QStringLiteral("qtbase_") + code;
+  // a development build finds it in the Qt installation. Qt catalogs use underscores (e.g. qtbase_zh_CN.qm).
+  QString qtCode = code;
+  qtCode.replace(QLatin1Char('-'), QLatin1Char('_'));
+  const QString name = QStringLiteral("qtbase_") + qtCode;
   auto* t = new QTranslator();
   const QStringList dirs{ QCoreApplication::applicationDirPath() + QStringLiteral("/translations"),
                           QLibraryInfo::path(QLibraryInfo::TranslationsPath) };

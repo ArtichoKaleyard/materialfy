@@ -1,0 +1,17 @@
+{
+  "Keep the music playing": "让音乐持续播放",
+  "A few settings stop Android from closing Materialfy in the background:": "调整以下设置，可防止 Android 在后台关闭 Materialfy：",
+  "Everything is set. Materialfy can keep playing in the background.": "设置已完成。Materialfy 可以在后台持续播放。",
+  "Allow background activity": "允许后台运行",
+  "Turn off battery optimization for Materialfy, or Android stops the music when the screen is off. On Xiaomi pick “No restrictions” in the battery saver.": "请关闭 Materialfy 的电池优化，否则屏幕熄灭后 Android 会停止播放。小米手机请在省电设置中选择“无限制”。",
+  "Turn on notifications": "开启通知",
+  "The player card on the lock screen and in the shade needs notifications.": "锁屏和通知栏中的播放器卡片需要开启通知权限。",
+  "Allow live notifications": "允许实时通知",
+  "Shows the track and its progress in the status bar chip and the system island.": "在状态栏胶囊和系统岛中显示歌曲及播放进度。",
+  "Allow autostart": "允许自启动",
+  "Your phone also keeps a list of apps allowed to run in the background. Turn Materialfy on there.": "手机还会单独列出允许在后台运行的应用。请在该列表中启用 Materialfy。",
+  "Open settings": "打开设置",
+  "Check": "检查",
+  "Battery optimization, notifications and autostart, so Android does not close Materialfy in the background": "电池优化、通知和自启动设置，确保 Android 不会在后台关闭 Materialfy",
+  "Last time it was closed: {0}": "上次关闭时间：{0}"
+}

@@ -27,12 +27,14 @@ pub mod qobject {
 
     unsafe extern "RustQt" {
         #[qobject]
-        /// "en" | "ru" | "pt" — the language applied right now (follows Settings.language; "system" resolved)
+        /// "en" | "ru" | "pt" | "zh-CN" — the language applied right now (follows Settings.language; "system" resolved)
         #[qproperty(QString, language, READ, NOTIFY = language_changed)]
         /// English source → Russian; plural keys "one|many" → "one|few|many"
         #[qproperty(QMap_QString_QVariant, ru, READ, CONSTANT)]
         /// English source → Portuguese; plural keys "one|many" → "one|many"
         #[qproperty(QMap_QString_QVariant, pt, READ, CONSTANT)]
+        /// English source → Chinese (Simplified); plural keys "one|many" → single form
+        #[qproperty(QMap_QString_QVariant, zh_cn, cxx_name = "zhCn", READ, CONSTANT)]
         type Translations = super::TranslationsRust;
 
         #[qsignal]
@@ -52,6 +54,7 @@ pub struct TranslationsRust {
     language: QString,
     ru: QVariantMap,
     pt: QVariantMap,
+    zh_cn: QVariantMap,
 }
 
 /// The embedded dictionary of `lang` as a QML map (empty for English).
@@ -69,6 +72,7 @@ impl Default for TranslationsRust {
             language: QString::from(mf_i18n::lang().code()),
             ru: dictionary_map(Lang::Ru),
             pt: dictionary_map(Lang::Pt),
+            zh_cn: dictionary_map(Lang::ZhCn),
         }
     }
 }
@@ -90,7 +94,7 @@ fn os_languages() -> &'static [String] {
     })
 }
 
-/// The language to show for the stored setting: "en"/"ru"/"pt" as is, "system" (default) from the OS UI language.
+/// The language to show for the stored setting: "en"/"ru"/"pt"/"zh-CN" as is, "system" (default) from the OS UI language.
 pub fn effective_language(store: &mf_platform::SettingsStore) -> Lang {
     mf_i18n::parse_setting(&store.get_str(SettingKey::Language)).resolve(os_languages())
 }

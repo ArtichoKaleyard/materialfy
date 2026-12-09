@@ -86,7 +86,7 @@ pub enum SettingKey {
     LowPowerMode,
     /// выбор графического процессора для рендеринга: "auto" | "integrated" | "discrete"
     GpuPreference,
-    /// язык интерфейса: "system" (как в ОС) | "en" | "ru" | "pt" (mf_i18n::parse_setting); меняется на лету
+    /// язык интерфейса: "system" (как в ОС) | "en" | "ru" | "pt" | "zh-CN" (mf_i18n::parse_setting); меняется на лету
     Language,
     /// масштаб интерфейса в процентах: 75 | 100 | 125 | 150 | 200 (QT_SCALE_FACTOR, после перезапуска)
     UiScale,

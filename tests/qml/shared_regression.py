@@ -1,5 +1,6 @@
 """Run the shared controls and navigation regressions without a Spotify session."""
 
+import json
 import os
 import re
 import sys
@@ -25,16 +26,23 @@ import "Typography.js" as Typography
 """
 
 
-def prepare_core(directory):
+def prepare_core(directory, translations=None):
     core = directory / "Materialfy/Core"
     core.mkdir(parents=True)
     theme = (QML / "Md3/Theme.qml").read_text(encoding="utf-8")
     roles = dict.fromkeys(re.findall(r': "(\w+)"', theme))
     colors = ",".join(name + ': Qt.rgba(.2, .2, .2, 1)' for name in roles)
+    dicts = translations or {}
+    ru_json = json.dumps(dicts.get("ru", {}), ensure_ascii=False)
+    pt_json = json.dumps(dicts.get("pt", {}), ensure_ascii=False)
+    zh_cn_json = json.dumps(dicts.get("zhCn", {}), ensure_ascii=False)
     singletons = {
         "ThemeEngine": f"property bool dark: false; property var colors: ({{{colors}}}); signal schemeChanged()",
         "Settings": 'property string animations: "reduced"; property string lowPowerMode: "auto"',
-        "Translations": 'property string language: "en"; property var ru: ({}); property var pt: ({})',
+        "Translations": (
+            f'property string language: "en"; property var ru: ({ru_json}); '
+            f'property var pt: ({pt_json}); property var zhCn: ({zh_cn_json})'
+        ),
         "Auth": 'property string state: "signedIn"',
         "MobileShell": 'function prepareAccessibility(input, owner) {}',
         "IconMetrics": 'function glyph(name) { return "" } function ink(name, size) { return Qt.rect(0, 0, size, size) }',
@@ -176,6 +184,102 @@ class SharedQmlTests(unittest.TestCase):
         obj.setProperty("text", "Typed query")
         QTest.qWait(400)
         self.assertEqual(obj.searchCount(), 2)
+
+    def test_i18n_simplified_chinese_switching_and_formatting(self):
+        i18n_root = QML.parents[2] / "i18n"
+        zh_cn_dict = {}
+        for path in sorted((i18n_root / "zh-CN").glob("*.json")):
+            zh_cn_dict.update(json.loads(path.read_text(encoding="utf-8")))
+        dicts = {
+            "ru": {"Language": "Язык", "{0} track|{0} tracks": "{0} трек|{0} трека|{0} треков"},
+            "pt": {"Language": "Idioma", "{0} track|{0} tracks": "{0} faixa|{0} faixas"},
+            "zhCn": zh_cn_dict,
+        }
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            prepare_core(root, translations=dicts)
+            engine = QQmlEngine()
+            warnings = []
+            engine.warnings.connect(lambda errors: warnings.extend(error.toString() for error in errors))
+            engine.addImportPath(str(root))
+            engine.addImportPath(str(QML))
+            component = QQmlComponent(engine)
+            component.setData((IMPORTS + """
+                QtObject {
+                    id: probe
+                    property string boundLanguage: I18n.t("Language")
+                    property string boundTracks: I18n.n(5, "{0} track", "{0} tracks")
+
+                    function setLanguage(code) { Translations.language = code }
+                    function currentLang() { return I18n.lang }
+                    function tr(key) { return I18n.t(key) }
+                    function plural(count, one, many) { return I18n.n(count, one, many) }
+                    function pluralCompact(count, one, many) { return I18n.nCompact(count, one, many) }
+                    function fmtCompact(v) { return I18n.compact(v) }
+                    function fmtDayMonth(d) { return I18n.dayMonth(d) }
+                    function fmtDate(d) { return I18n.date(d) }
+                    function fmtMonthYear(d) { return I18n.monthYear(d) }
+                    function fmtReleaseDate(d) { return I18n.releaseDate(d) }
+                    function fmtDuration(ms) { return I18n.duration(ms) }
+                    function fmtBytes(b) { return I18n.bytes(b) }
+                    function setMobile(on) { Theme.mobile = on }
+                }
+            """).encode(), QUrl.fromLocalFile(str(QML / "Md3/i18n_test.qml")))
+            probe = component.create()
+            self.assertIsNotNone(probe, component.errorString())
+
+            # Default English
+            self.assertEqual(probe.currentLang(), "en")
+            self.assertEqual(probe.property("boundLanguage"), "Language")
+            self.assertEqual(probe.property("boundTracks"), "5 tracks")
+
+            # Live switch to Simplified Chinese
+            probe.setLanguage("zh-CN")
+            self.assertEqual(probe.currentLang(), "zh-CN")
+            self.assertEqual(probe.property("boundLanguage"), "语言")
+            self.assertEqual(probe.property("boundTracks"), "5 首歌曲")
+            self.assertEqual(probe.tr("Play"), "播放")
+            self.assertEqual(probe.tr("No such key"), "No such key")
+            for count in (0, 1, 2, 21):
+                self.assertEqual(probe.plural(count, "{0} track", "{0} tracks"), f"{count} 首歌曲")
+            self.assertEqual(probe.plural(2, "{0} zork", "{0} zorks"), "2 zorks")
+            self.assertEqual(probe.pluralCompact(1234567, "{0} monthly listener", "{0} monthly listeners"), "123万 位月听众")
+
+            # Chinese locale formatting helpers
+            self.assertEqual(probe.fmtCompact(8765), "8,765")
+            self.assertEqual(probe.fmtCompact(12345), "1.2万")
+            self.assertEqual(probe.fmtCompact(1234567), "123万")
+            self.assertEqual(probe.fmtCompact(123456789), "1.2亿")
+            self.assertEqual(probe.fmtDayMonth("2024-10-09T12:00:00"), "10月9日")
+            self.assertEqual(probe.fmtDate("2024-10-09T12:00:00"), "2024年10月9日")
+            self.assertEqual(probe.fmtMonthYear("2024-10-01T12:00:00"), "2024年10月")
+            self.assertEqual(probe.fmtReleaseDate("2001-03-12"), "2001年3月12日")
+            self.assertEqual(probe.fmtReleaseDate("2001-03"), "2001年3月")
+            self.assertEqual(probe.fmtDuration(3900000), "1 小时 5 分钟")
+            self.assertEqual(probe.fmtBytes(1610612736), "1.5\u00a0GB")
+
+            # Mobile wording ("电脑" -> "手机")
+            probe.setMobile(True)
+            self.assertEqual(probe.tr("This computer"), "这台手机")
+            probe.setMobile(False)
+            self.assertEqual(probe.tr("This computer"), "这台电脑")
+
+            # Switch from zh-CN back to Russian, Portuguese and English
+            probe.setLanguage("ru")
+            self.assertEqual(probe.currentLang(), "ru")
+            self.assertEqual(probe.property("boundLanguage"), "Язык")
+            self.assertEqual(probe.property("boundTracks"), "5 треков")
+
+            probe.setLanguage("pt")
+            self.assertEqual(probe.currentLang(), "pt")
+            self.assertEqual(probe.property("boundLanguage"), "Idioma")
+            self.assertEqual(probe.property("boundTracks"), "5 faixas")
+
+            probe.setLanguage("en")
+            self.assertEqual(probe.currentLang(), "en")
+            self.assertEqual(probe.property("boundLanguage"), "Language")
+            self.assertEqual(probe.property("boundTracks"), "5 tracks")
+            self.assertEqual(warnings, [])
 
 
 if __name__ == "__main__":
